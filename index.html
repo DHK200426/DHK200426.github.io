@@ -399,6 +399,10 @@
     color: var(--muted);
   }
 
+  /* Mobile-only controls: hidden on desktop (≥ 721px), where layers stay open */
+  .net-toggle { display: none; }
+  .net-meta-drawer { display: none; }
+
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -412,6 +416,139 @@
     .layer-dense svg { max-width: 480px; }
     .bars { max-width: 420px; }
     .pred-digit { font-size: 88px; }
+  }
+
+  /* ---------- Mobile (≤ 720px): pad + result + banner first, CNN internals collapsed ---------- */
+  @media (max-width: 720px) {
+    main { padding: 20px 16px calc(56px + env(safe-area-inset-bottom)); }
+    header { margin-bottom: 8px; }
+    .bio { font-size: 14px; margin-bottom: 18px; }
+
+    .demo { margin-bottom: 36px; }
+    .demo-top {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "pad    pad   pad"
+        "digit  head  clear"
+        "digit  conf  clear"
+        "banner banner banner"
+        "notice notice notice";
+      align-items: center;
+      gap: 0 10px;
+      margin-bottom: 0;
+    }
+    .draw-col, .pred-col, .pad-bar { display: contents; }
+    .pad-frame { grid-area: pad; max-width: none; }
+    #clear {
+      grid-area: clear;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 64px;
+      padding: 0 14px;
+      font-size: 12px;
+    }
+    .hint {
+      grid-area: pad;
+      position: relative;
+      z-index: 1;
+      align-self: end;
+      justify-self: center;
+      margin-bottom: 22px;
+      pointer-events: none;
+      font-size: 12.5px;
+      transition: opacity 0.2s;
+    }
+    .demo-top.has-ink .hint { opacity: 0; }
+    .pred-digit {
+      grid-area: digit;
+      align-self: center;
+      justify-self: start;
+      margin: 0;
+      font-size: 56px;
+      line-height: 1;
+    }
+    .pred-head {
+      grid-area: head;
+      align-self: end;
+      margin: 6px 0 3px;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .pred-head .micro { font-size: 10px; }
+    .pred-conf {
+      grid-area: conf;
+      align-self: start;
+      margin: 0 0 4px;
+      min-height: 16px;
+      font-size: 11.5px;
+    }
+    .banner { grid-area: banner; }
+    .banner.show { margin-top: 4px; max-height: 220px; }
+    .banner-in { padding: 11px 13px; }
+    .banner-kicker { margin-bottom: 5px; }
+    .banner-row { gap: 10px; }
+    .banner-name { font-size: 15px; }
+    .banner-desc { font-size: 12.5px; }
+    .banner-open, .banner-nolink { font-size: 13px; }
+    .notice { grid-area: notice; margin-top: 10px; padding-top: 9px; font-size: 12px; }
+    .model-meta { display: none; }
+
+    .net-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      padding: 12px 2px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .net-toggle:hover { background: var(--hover); }
+    .net-toggle:focus-visible { outline: 1px solid var(--fg); outline-offset: -1px; }
+    .net-toggle-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .net-toggle-chev { display: inline-block; color: var(--muted); transition: transform 0.2s; }
+    .net-toggle[aria-expanded="true"] .net-toggle-chev { transform: rotate(180deg); }
+    .net-toggle-sub {
+      flex: none;
+      font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .layers { display: none; border-top: 0; padding-top: 16px; gap: 24px; }
+    .layers.open { display: grid; }
+    .net-meta-drawer {
+      display: block;
+      grid-column: 1 / -1;
+      font: 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+    .layer-h { margin-bottom: 8px; }
+    #l0 { max-width: 180px; }
+    .conv-grid { max-width: none; gap: 10px; }
+    .conv-lab { margin-top: 5px; }
+    .layer-dense svg { max-width: none; }
+    .bars { max-width: none; gap: 4px; }
+    .bar-row { height: 22px; grid-template-columns: 16px minmax(0, 1fr) 52px; gap: 10px; }
+
+    section { margin-bottom: 36px; }
+    ul.list a, ul.list .row { padding: 14px 4px; gap: 10px; grid-template-columns: 26px minmax(0, 1fr) auto; }
+    .desc { font-size: 13px; }
+    footer { margin-top: 44px; }
   }
 </style>
 </head>
@@ -465,7 +602,13 @@
       </div>
     </div>
 
-    <div class="layers">
+    <button class="net-toggle" id="net-toggle" type="button" aria-expanded="false" aria-controls="layers">
+      <span class="net-toggle-label"><span id="net-toggle-text"></span><span class="net-toggle-chev" aria-hidden="true">▾</span></span>
+      <span class="net-toggle-sub" id="net-toggle-sub"></span>
+    </button>
+
+    <div class="layers" id="layers">
+      <div class="net-meta-drawer" id="net-meta-drawer"></div>
       <div class="layer">
         <div class="layer-h"><span class="micro">L0 INPUT</span><span class="micro muted">20×20</span></div>
         <canvas id="l0" width="200" height="200" aria-label="Centered 20 by 20 input"></canvas>
@@ -781,6 +924,7 @@
     },
     kicker: { ko: "숫자", en: "DIGIT" },
     project: { ko: "프로젝트", en: "PROJECT" },
+    netToggle: { ko: "신경망 활성화 보기", en: "Network internals" },
   };
 
   let lang = localStorage.getItem("hub_lang") || "ko";
@@ -826,6 +970,7 @@
     $("footer").textContent = pick(CONFIG.footer);
     $("clear").textContent = pick(UI.clear);
     $("hint").textContent = pick(UI.hint);
+    $("net-toggle-text").textContent = pick(UI.netToggle);
 
     const sup = $("support-link");
     sup.textContent = pick(CONFIG.support.label) + " ↗";
@@ -890,10 +1035,21 @@
   }
   if (MNIST) {
     const m = MNIST.meta;
-    $("model-meta").textContent =
+    const metaText =
       `input ${m.input}×${m.input} · conv ${m.convFilters}×3×3 · pool 2×2 · dense ${m.hidden} · out ${m.classes} · ` +
       `${Number(m.params).toLocaleString("en-US")} params · MNIST test ${(m.testAccuracy * 100).toFixed(2)}%`;
+    $("model-meta").textContent = metaText;
+    $("net-meta-drawer").textContent = metaText;
+    $("net-toggle-sub").textContent = `${Number(m.params).toLocaleString("en-US")} params · ${(m.testAccuracy * 100).toFixed(2)}%`;
   }
+
+  // Mobile-only collapsible CNN internals (desktop stays expanded via CSS)
+  const netToggle = $("net-toggle");
+  netToggle.addEventListener("click", () => {
+    const open = netToggle.getAttribute("aria-expanded") !== "true";
+    netToggle.setAttribute("aria-expanded", String(open));
+    $("layers").classList.toggle("open", open);
+  });
 
   // ---------- Drawing pad ----------
   const PAD = 320;
@@ -938,7 +1094,10 @@
     ctx.stroke();
   }
 
+  const demoTop = document.querySelector(".demo-top");
+
   function redrawPad() {
+    demoTop.classList.toggle("has-ink", strokes.length > 0);
     pctx.save();
     pctx.setTransform(padDpr, 0, 0, padDpr, 0, 0);
     pctx.clearRect(0, 0, PAD, PAD);
