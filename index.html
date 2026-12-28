@@ -14,6 +14,7 @@
     --line2: #2c2c2c;
     --surface: #0f0f0f;
     --hover: rgba(255, 255, 255, 0.04);
+    --font: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
   }
   :root[data-theme="light"] {
     --bg: #ffffff;
@@ -31,11 +32,22 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     min-height: 100vh;
-    transition: background 0.2s, color 0.2s;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  .theme-ripple {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    will-change: clip-path;
   }
   main {
     max-width: 940px;
@@ -58,7 +70,7 @@
   .controls {
     display: flex;
     gap: 12px;
-    font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1 var(--font);
     color: var(--muted);
   }
   .controls button {
@@ -75,7 +87,7 @@
     max-width: 52ch;
   }
   .micro {
-    font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 11px/1.4 var(--font);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--fg);
@@ -114,7 +126,9 @@
     cursor: crosshair;
     -webkit-user-select: none;
     user-select: none;
+    transition: opacity 0.28s ease;
   }
+  #pad.clearing { opacity: 0; }
   .pad-bar {
     display: flex;
     align-items: center;
@@ -126,7 +140,7 @@
     all: unset;
     box-sizing: border-box;
     cursor: pointer;
-    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 11px/1 var(--font);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 7px 10px;
@@ -148,7 +162,7 @@
     padding-bottom: 7px;
   }
   .pred-digit {
-    font: 500 clamp(76px, 12vw, 128px)/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 500 clamp(76px, 12vw, 128px)/1 var(--font);
     letter-spacing: -0.04em;
     margin: 8px 0 2px;
     font-variant-numeric: tabular-nums;
@@ -156,7 +170,7 @@
   }
   .pred-digit.low { color: var(--dim); }
   .pred-conf {
-    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1.5 var(--font);
     color: var(--muted);
     min-height: 18px;
     font-variant-numeric: tabular-nums;
@@ -180,11 +194,14 @@
     margin-top: 18px;
   }
   .banner-in {
+    position: relative;
     border: 1px solid var(--line2);
     border-left: 2px solid var(--fg);
     padding: 12px 14px;
     background: var(--surface);
   }
+  .banner-in.has-link { cursor: pointer; }
+  .banner-in.has-link:active { background: var(--hover); }
   .banner-kicker { color: var(--muted); margin-bottom: 7px; }
   .banner-row {
     display: flex;
@@ -206,16 +223,7 @@
     transition: text-decoration-color 0.15s;
   }
   .banner-open:hover { text-decoration-color: var(--fg); }
-  .banner-nolink { flex: none; color: var(--muted); white-space: nowrap; }
-  .notice {
-    margin: 14px 0 0;
-    color: var(--muted);
-    font-size: 12.5px;
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-  }
-  .notice[hidden] { display: none; }
-  .model-meta { margin-top: 16px; color: var(--dim); letter-spacing: 0.03em; }
+  .banner-open::after { content: ""; position: absolute; inset: 0; }
 
   .layers {
     display: grid;
@@ -238,7 +246,7 @@
     margin-top: 34px;
     text-align: center;
     color: var(--dim);
-    font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1 var(--font);
   }
   #l0 {
     display: block;
@@ -265,7 +273,7 @@
     align-items: center;
     gap: 4px;
     margin-top: 4px;
-    font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 9px/1 var(--font);
     color: var(--muted);
   }
   .conv-meter { flex: 1; height: 2px; background: var(--line); overflow: hidden; }
@@ -285,11 +293,6 @@
     background: var(--surface);
     border: 1px solid var(--line);
   }
-  .svg-lab {
-    font: 9.5px ui-monospace, SFMono-Regular, Menlo, monospace;
-    fill: var(--muted);
-    letter-spacing: 0.05em;
-  }
 
   .bars { display: flex; flex-direction: column; gap: 3px; }
   .bar-row {
@@ -299,7 +302,7 @@
     gap: 8px;
     height: 20px;
   }
-  .bar-d { font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .bar-d { font: 12px/1 var(--font); color: var(--muted); }
   .bar-track { height: 8px; background: var(--line); position: relative; overflow: hidden; }
   .bar-fill {
     position: absolute;
@@ -311,7 +314,7 @@
     transition: transform 0.07s linear;
   }
   .bar-p {
-    font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 11px/1 var(--font);
     color: var(--muted);
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -322,7 +325,7 @@
   /* ---------- Hub sections ---------- */
   section { margin-bottom: 48px; }
   h2 {
-    font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1 var(--font);
     font-weight: 400;
     color: var(--muted);
     text-transform: uppercase;
@@ -352,18 +355,22 @@
     grid-template-columns: 30px minmax(0, 1fr) auto;
     gap: 12px;
     align-items: baseline;
+    width: 100%;
     padding: 15px 6px;
     color: inherit;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
     transition: background 0.18s, padding-left 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  ul.list a { cursor: pointer; }
+  ul.list a:active { background: var(--hover); }
   ul.list a:hover, ul.list .row:hover,
   ul.list li.active a, ul.list li.active .row {
     background: var(--hover);
     padding-left: 14px;
   }
   .idx {
-    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1.5 var(--font);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
     transition: color 0.15s;
@@ -382,7 +389,7 @@
     margin-top: 2px;
   }
   .meta {
-    font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1 var(--font);
     color: var(--muted);
     white-space: nowrap;
   }
@@ -401,16 +408,15 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font: 12px/1.6 var(--font);
     color: var(--muted);
   }
 
   /* Mobile-only controls: hidden on desktop (≥ 721px), where layers stay open */
-  .net-toggle { display: none; }
-  .net-meta-drawer { display: none; }
+  .net-toggle { display: none; font: inherit; }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * { transition: none !important; animation: none !important; }
   }
   @media (max-width: 900px) {
     main { padding: 48px 20px 64px; }
@@ -438,8 +444,7 @@
         "pad    pad   pad"
         "digit  head  clear"
         "digit  conf  clear"
-        "banner banner banner"
-        "notice notice notice";
+        "banner banner banner";
       align-items: center;
       gap: 0 10px;
       margin-bottom: 0;
@@ -499,9 +504,7 @@
     .banner-row { gap: 10px; }
     .banner-name { font-size: 15px; }
     .banner-desc { font-size: 12.5px; }
-    .banner-open, .banner-nolink { font-size: 13px; }
-    .notice { grid-area: notice; margin-top: 10px; padding-top: 9px; font-size: 12px; }
-    .model-meta { display: none; }
+    .banner-open { font-size: 13px; }
 
     .net-toggle {
       display: flex;
@@ -526,23 +529,8 @@
     .net-toggle-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
     .net-toggle-chev { display: inline-block; color: var(--muted); transition: transform 0.2s; }
     .net-toggle[aria-expanded="true"] .net-toggle-chev { transform: rotate(180deg); }
-    .net-toggle-sub {
-      flex: none;
-      font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
     .layers { display: none; border-top: 0; padding-top: 16px; gap: 24px; }
     .layers.open { display: grid; }
-    .net-meta-drawer {
-      display: block;
-      grid-column: 1 / -1;
-      font: 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-    }
     .layer-h { margin-bottom: 8px; }
     #l0 { max-width: 180px; }
     .conv-grid { max-width: none; gap: 10px; }
@@ -585,7 +573,6 @@
       <div class="pred-col">
         <div class="pred-head">
           <span class="micro" id="pred-label">CNN OUTPUT</span>
-          <span class="micro muted" id="pred-dim">softmax 10</span>
         </div>
         <div class="pred-digit low" id="pred-digit" aria-live="polite">–</div>
         <div class="pred-conf" id="pred-conf"></div>
@@ -599,39 +586,34 @@
                 <span class="banner-desc" id="b-desc"></span>
               </div>
               <a class="banner-open" id="b-open" target="_blank" rel="noopener noreferrer"></a>
-              <span class="banner-nolink micro" id="b-nolink"></span>
             </div>
           </div>
         </div>
-        <p class="notice" id="notice" hidden></p>
-        <div class="micro muted model-meta" id="model-meta"></div>
       </div>
     </div>
 
     <button class="net-toggle" id="net-toggle" type="button" aria-expanded="false" aria-controls="layers">
       <span class="net-toggle-label"><span id="net-toggle-text"></span><span class="net-toggle-chev" aria-hidden="true">▾</span></span>
-      <span class="net-toggle-sub" id="net-toggle-sub"></span>
     </button>
 
     <div class="layers" id="layers">
-      <div class="net-meta-drawer" id="net-meta-drawer"></div>
       <div class="layer">
-        <div class="layer-h"><span class="micro">L0 INPUT</span><span class="micro muted">20×20</span></div>
+        <div class="layer-h"><span class="micro">L0 INPUT</span></div>
         <canvas id="l0" width="200" height="200" aria-label="Centered 20 by 20 input"></canvas>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="layer">
-        <div class="layer-h"><span class="micro">L1 CONV2D</span><span class="micro muted">8×3×3 · ReLU</span></div>
+        <div class="layer-h"><span class="micro">L1 CONV2D</span></div>
         <div class="conv-grid" id="conv-grid"></div>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="layer layer-dense">
-        <div class="layer-h"><span class="micro">L2 DENSE</span><span class="micro muted">648 → 24 · ReLU</span></div>
+        <div class="layer-h"><span class="micro">L2 DENSE</span></div>
         <svg id="dense-svg" viewBox="0 0 420 250" role="img" aria-label="Dense layer activations and synapses"></svg>
       </div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="layer">
-        <div class="layer-h"><span class="micro">L3 OUTPUT</span><span class="micro muted" id="out-sub">0–9 · softmax</span></div>
+        <div class="layer-h"><span class="micro">L3 OUTPUT</span></div>
         <div class="bars" id="bars"></div>
       </div>
     </div>
@@ -922,11 +904,6 @@
     clear: { ko: "지우기", en: "Clear" },
     hint: { ko: "0–9 중 하나를 그려 보세요", en: "Draw a digit 0–9" },
     open: { ko: "열기 ↗", en: "Open ↗" },
-    nolink: { ko: "[링크 미설정]", en: "[No link set]" },
-    unreg: {
-      ko: "이 번호에 연결된 프로젝트가 아직 없어요 (CONFIG에서 digit 매핑 가능)",
-      en: "No project is linked to this digit yet (map it with digit in CONFIG)",
-    },
     kicker: { ko: "숫자", en: "DIGIT" },
     project: { ko: "프로젝트", en: "PROJECT" },
     netToggle: { ko: "신경망 활성화 보기", en: "Network internals" },
@@ -938,98 +915,241 @@
   var appReady = false;
   var lastOut = null;
   var lastInput = null;
+  const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduceMotion = () => motionQuery.matches;
 
-  // ---------- Hub render ----------
-  const GLYPHS = ".:-=+*#%@01/\\<>_";
-  function scramble(el, target) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el._raf) cancelAnimationFrame(el._raf);
-    let frame = 0;
-    const total = Math.max(12, target.length * 2.2);
-    function step() {
-      frame += 1;
-      const done = Math.floor((frame / total) * target.length);
-      let out = "";
-      for (let i = 0; i < target.length; i++) {
-        const ch = target[i];
-        if (ch === " " || i < done) out += ch;
-        else out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      }
-      el.textContent = out;
-      if (frame < total) el._raf = requestAnimationFrame(step);
-      else el.textContent = target;
-    }
-    step();
+  // ---------- Text decode effect (KO <-> EN) ----------
+  const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$*+=<>/";
+  const DECODE_MS = 420;
+  const decodeStates = new WeakMap();
+
+  function stopDecode(el) {
+    const st = decodeStates.get(el);
+    if (!st) return;
+    cancelAnimationFrame(st.raf);
+    decodeStates.delete(el);
   }
 
+  function setText(el, target, animate) {
+    target = target == null ? "" : String(target);
+    stopDecode(el);
+    if (!animate || reduceMotion() || target === el.textContent) {
+      el.textContent = target;
+      return;
+    }
+    const chars = Array.from(target);
+    const len = chars.length;
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - start) / DECODE_MS);
+      if (p >= 1) {
+        el.textContent = target;
+        decodeStates.delete(el);
+        return;
+      }
+      const reveal = p * (len + 4) - 2;
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        const ch = chars[i];
+        if (ch === " " || ch === "\n" || i <= reveal) out += ch;
+        else out += SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0];
+      }
+      el.textContent = out;
+      st.raf = requestAnimationFrame(tick);
+    }
+    const st = { raf: 0 };
+    st.raf = requestAnimationFrame(tick);
+    decodeStates.set(el, st);
+  }
+
+  // ---------- Hub render ----------
   const projectList = $("projects");
   let activeDigit = null;
+  let rows = [];
+  let lastProjectDigit = -2;
 
-  function render() {
-    document.documentElement.lang = lang;
-    document.title = pick(CONFIG.name);
-    $("name").textContent = pick(CONFIG.name);
-    $("bio").textContent = pick(CONFIG.bio);
-    $("sec-projects").textContent = pick(CONFIG.sections.projects);
-    $("sec-support").textContent = pick(CONFIG.sections.support);
-    $("footer").textContent = pick(CONFIG.footer);
-    $("clear").textContent = pick(UI.clear);
-    $("hint").textContent = pick(UI.hint);
-    $("net-toggle-text").textContent = pick(UI.netToggle);
-
-    const sup = $("support-link");
-    sup.textContent = pick(CONFIG.support.label) + " ↗";
-    sup.href = CONFIG.support[lang] || CONFIG.support.ko;
-
+  function buildProjects() {
     projectList.innerHTML = "";
+    rows = [];
     CONFIG.projects.forEach((p, i) => {
       const li = document.createElement("li");
       li.dataset.digit = p.digit === undefined || p.digit === null ? "" : String(p.digit);
       li.dataset.index = String(i + 1);
-      const el = document.createElement(p.url ? "a" : "div");
-      if (p.url) {
-        el.href = p.url;
+      const url = (p.url || "").trim();
+      const el = document.createElement(url ? "a" : "div");
+      el.className = url ? "row-link" : "row";
+      if (url) {
+        el.href = url;
         el.target = "_blank";
         el.rel = "noopener noreferrer";
-      } else {
-        el.className = "row";
       }
       el.innerHTML =
         '<span class="idx"></span>' +
-        '<span><span class="name"></span><span class="desc"></span></span>' +
+        '<span class="row-main"><span class="name"></span><span class="desc"></span></span>' +
         '<span class="meta"></span>';
       el.querySelector(".idx").textContent = String(i + 1).padStart(2, "0");
-      const nameEl = el.querySelector(".name");
-      const titleText = pick(p.name);
-      nameEl.textContent = titleText;
-      el.querySelector(".desc").textContent = pick(p.desc);
       el.querySelector(".meta").textContent = p.year || "";
-      el.addEventListener("mouseenter", () => scramble(nameEl, titleText));
+      const nameEl = el.querySelector(".name");
+      const descEl = el.querySelector(".desc");
+      if (url) nameEl.addEventListener("mouseenter", () => setText(nameEl, pick(p.name), true));
       li.appendChild(el);
       projectList.appendChild(li);
+      rows.push({ li, el, nameEl, descEl });
+    });
+  }
+
+  function hideBanner() {
+    const banner = $("banner");
+    banner.classList.remove("show");
+    banner.setAttribute("aria-hidden", "true");
+    banner.querySelector(".banner-in").classList.remove("has-link");
+    ["b-kicker", "b-name", "b-desc", "b-open"].forEach((id) => {
+      const el = $(id);
+      stopDecode(el);
+      el.textContent = "";
+    });
+    $("b-open").removeAttribute("href");
+  }
+
+  function updateProjectUI(digit, force, animate) {
+    if (!force && digit === lastProjectDigit) return;
+    lastProjectDigit = digit;
+    activeDigit = digit;
+
+    rows.forEach((row, i) => {
+      const p = CONFIG.projects[i];
+      const on = digit !== null && digit !== undefined && p && Number(p.digit) === Number(digit);
+      row.li.classList.toggle("active", !!on);
+    });
+
+    if (digit === null || digit === undefined) { hideBanner(); return; }
+    const idx = CONFIG.projects.findIndex((p) => Number(p.digit) === Number(digit));
+    if (idx < 0) { hideBanner(); return; }
+
+    const p = CONFIG.projects[idx];
+    const url = (p.url || "").trim();
+    const banner = $("banner");
+    const bannerIn = banner.querySelector(".banner-in");
+    setText($("b-kicker"), `${pick(UI.kicker)} ${digit}  →  ${pick(UI.project)} ${String(idx + 1).padStart(2, "0")}`, animate);
+    setText($("b-name"), pick(p.name), animate);
+    setText($("b-desc"), pick(p.desc), animate);
+    const openEl = $("b-open");
+    if (url) {
+      openEl.href = url;
+      openEl.hidden = false;
+      setText(openEl, pick(UI.open), animate);
+      bannerIn.classList.add("has-link");
+    } else {
+      openEl.hidden = true;
+      openEl.removeAttribute("href");
+      bannerIn.classList.remove("has-link");
+    }
+    banner.setAttribute("aria-hidden", "false");
+    banner.classList.add("show");
+  }
+
+  function applyLanguage(animate) {
+    document.documentElement.lang = lang;
+    document.title = pick(CONFIG.name);
+    setText($("name"), pick(CONFIG.name), animate);
+    setText($("bio"), pick(CONFIG.bio), animate);
+    setText($("sec-projects"), pick(CONFIG.sections.projects), animate);
+    setText($("sec-support"), pick(CONFIG.sections.support), animate);
+    setText($("footer"), pick(CONFIG.footer), animate);
+    setText($("clear"), pick(UI.clear), animate);
+    setText($("hint"), pick(UI.hint), animate);
+    setText($("net-toggle-text"), pick(UI.netToggle), animate);
+
+    const sup = $("support-link");
+    setText(sup, pick(CONFIG.support.label) + " ↗", animate);
+    sup.href = CONFIG.support[lang] || CONFIG.support.ko;
+
+    rows.forEach((row, i) => {
+      const p = CONFIG.projects[i];
+      if (!p) return;
+      setText(row.nameEl, pick(p.name), animate);
+      setText(row.descEl, pick(p.desc), animate);
     });
 
     $("lang-ko").setAttribute("aria-pressed", lang === "ko");
     $("lang-en").setAttribute("aria-pressed", lang === "en");
 
-    updateProjectUI(activeDigit, true);
+    if (activeDigit !== null && activeDigit !== undefined) updateProjectUI(activeDigit, true, animate);
   }
 
-  $("lang-ko").onclick = () => { lang = "ko"; localStorage.setItem("hub_lang", lang); render(); };
-  $("lang-en").onclick = () => { lang = "en"; localStorage.setItem("hub_lang", lang); render(); };
+  function setLang(next) {
+    if (lang === next) return;
+    lang = next;
+    localStorage.setItem("hub_lang", lang);
+    applyLanguage(true);
+  }
+  $("lang-ko").addEventListener("click", () => setLang("ko"));
+  $("lang-en").addEventListener("click", () => setLang("en"));
 
+  // ---------- Theme toggle with circular reveal ----------
   const themeBtn = $("theme");
-  function setTheme(t) {
+
+  function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     themeBtn.textContent = t === "dark" ? "light" : "dark";
+    themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
     localStorage.setItem("hub_theme", t);
     if (appReady) {
       redrawPad();
       if (lastOut) renderAll(lastInput, lastOut);
+      else renderAll(null, null);
     }
   }
-  setTheme(localStorage.getItem("hub_theme") || "dark");
-  themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+  function transitionTheme(next, x, y) {
+    if (reduceMotion()) { applyTheme(next); return; }
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const clipFrom = `circle(0px at ${x}px ${y}px)`;
+    const clipTo = `circle(${radius}px at ${x}px ${y}px)`;
+    if (typeof document.startViewTransition === "function") {
+      try {
+        const vt = document.startViewTransition(() => applyTheme(next));
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [clipFrom, clipTo] },
+            { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }
+          );
+        }).catch(() => {});
+        return;
+      } catch (_) { /* fall through to the overlay reveal */ }
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "theme-ripple";
+    overlay.style.background = next === "light" ? "#ffffff" : "#0a0a0a";
+    overlay.style.clipPath = clipFrom;
+    document.body.appendChild(overlay);
+    overlay.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      overlay.style.transition = "clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1)";
+      overlay.style.clipPath = clipTo;
+    });
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      applyTheme(next);
+      overlay.remove();
+    };
+    overlay.addEventListener("transitionend", finish, { once: true });
+    setTimeout(finish, 640);
+  }
+
+  themeBtn.addEventListener("click", (e) => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    let x = e.clientX, y = e.clientY;
+    if (!x && !y) {
+      const r = themeBtn.getBoundingClientRect();
+      x = r.left + r.width / 2;
+      y = r.top + r.height / 2;
+    }
+    transitionTheme(next, x, y);
+  });
+  applyTheme(localStorage.getItem("hub_theme") || "dark");
 
   // ---------- Model ----------
   let MNIST = null;
@@ -1037,15 +1157,6 @@
     MNIST = MnistCore.buildModel(JSON.parse($("model-json").textContent));
   } catch (e) {
     console.error("model load failed", e);
-  }
-  if (MNIST) {
-    const m = MNIST.meta;
-    const metaText =
-      `input ${m.input}×${m.input} · conv ${m.convFilters}×3×3 · pool 2×2 · dense ${m.hidden} · out ${m.classes} · ` +
-      `${Number(m.params).toLocaleString("en-US")} params · MNIST test ${(m.testAccuracy * 100).toFixed(2)}%`;
-    $("model-meta").textContent = metaText;
-    $("net-meta-drawer").textContent = metaText;
-    $("net-toggle-sub").textContent = `${Number(m.params).toLocaleString("en-US")} params · ${(m.testAccuracy * 100).toFixed(2)}%`;
   }
 
   // Mobile-only collapsible CNN internals (desktop stays expanded via CSS)
@@ -1123,8 +1234,42 @@
     ];
   }
 
+  // ---------- Auto-clear after a short pause ----------
+  const AUTO_CLEAR_MS = 1500;
+  const FADE_OUT_MS = 280;
+  let autoClearTimer = 0;
+  let clearFadeTimer = 0;
+  let bannerPinned = false;
+
+  function cancelAutoClear() {
+    if (autoClearTimer) { clearTimeout(autoClearTimer); autoClearTimer = 0; }
+    if (clearFadeTimer) { clearTimeout(clearFadeTimer); clearFadeTimer = 0; }
+    padCanvas.classList.remove("clearing");
+  }
+
+  function scheduleAutoClear() {
+    if (autoClearTimer) clearTimeout(autoClearTimer);
+    autoClearTimer = setTimeout(() => {
+      autoClearTimer = 0;
+      if (!strokes.length || activePointer !== null) return;
+      padCanvas.classList.add("clearing");
+      clearFadeTimer = setTimeout(() => {
+        clearFadeTimer = 0;
+        padCanvas.classList.remove("clearing");
+        strokes = [];
+        curStroke = null;
+        activePointer = null;
+        bannerPinned = activeDigit !== null && activeDigit !== undefined;
+        redrawPad();
+        dirty = true;
+      }, FADE_OUT_MS);
+    }, AUTO_CLEAR_MS);
+  }
+
   padCanvas.addEventListener("pointerdown", (e) => {
     if (activePointer !== null) return;
+    cancelAutoClear();
+    bannerPinned = false;
     e.preventDefault();
     activePointer = e.pointerId;
     try { padCanvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1151,12 +1296,15 @@
     activePointer = null;
     curStroke = null;
     dirty = true;
+    if (strokes.length) scheduleAutoClear();
   }
   padCanvas.addEventListener("pointerup", endStroke);
   padCanvas.addEventListener("pointercancel", endStroke);
   padCanvas.addEventListener("lostpointercapture", endStroke);
 
   $("clear").addEventListener("click", () => {
+    cancelAutoClear();
+    bannerPinned = false;
     strokes = [];
     curStroke = null;
     activePointer = null;
@@ -1388,13 +1536,6 @@
       pulseEls.push(c);
     }
     svg.appendChild(gPulses);
-
-    const t1 = svgEl("text", { x: POOL_X0, y: (POOL_Y0 - 10).toFixed(1), class: "svg-lab" });
-    t1.textContent = "INPUT 648 · 8×9×9";
-    svg.appendChild(t1);
-    const t2 = svgEl("text", { x: 410, y: 11, class: "svg-lab", "text-anchor": "end" });
-    t2.textContent = "NEURONS 24";
-    svg.appendChild(t2);
   }
 
   let pulseEdges = [];
@@ -1545,7 +1686,6 @@
   // ---------- Prediction + project mapping ----------
   const CONF_MIN = 0.55;
   const MARGIN_MIN = 0.1;
-  let lastProjectDigit; // undefined forces refresh
   let lastPredDigit = -2;
 
   function renderPred(out) {
@@ -1572,64 +1712,6 @@
     renderPred(out);
   }
 
-  function updateProjectUI(digit, force) {
-    if (!force && digit === lastProjectDigit) return;
-    lastProjectDigit = digit;
-    activeDigit = digit;
-
-    // list highlight
-    const items = projectList.querySelectorAll("li");
-    items.forEach((li) => {
-      li.classList.toggle("active", digit !== null && digit !== undefined && li.dataset.digit === String(digit));
-    });
-
-    const banner = $("banner");
-    const notice = $("notice");
-    function hideBanner() {
-      banner.classList.remove("show");
-      banner.setAttribute("aria-hidden", "true");
-      $("b-kicker").textContent = "";
-      $("b-name").textContent = "";
-      $("b-desc").textContent = "";
-      $("b-open").textContent = "";
-      $("b-open").removeAttribute("href");
-      $("b-nolink").textContent = "";
-    }
-    if (digit === null || digit === undefined) {
-      hideBanner();
-      notice.hidden = true;
-      return;
-    }
-    const idx = CONFIG.projects.findIndex((p) => Number(p.digit) === Number(digit));
-    if (idx < 0) {
-      hideBanner();
-      notice.textContent = `[${digit}] ` + pick(UI.unreg);
-      notice.hidden = false;
-      return;
-    }
-    notice.hidden = true;
-    const p = CONFIG.projects[idx];
-    const num = String(idx + 1).padStart(2, "0");
-    $("b-kicker").textContent = `${pick(UI.kicker)} ${digit}  →  ${pick(UI.project)} ${num}`;
-    $("b-name").textContent = pick(p.name);
-    $("b-desc").textContent = pick(p.desc);
-    const openEl = $("b-open");
-    const noLinkEl = $("b-nolink");
-    if (p.url) {
-      openEl.href = p.url;
-      openEl.textContent = pick(UI.open);
-      openEl.hidden = false;
-      noLinkEl.hidden = true;
-    } else {
-      openEl.hidden = true;
-      openEl.removeAttribute("href");
-      noLinkEl.textContent = pick(UI.nolink);
-      noLinkEl.hidden = false;
-    }
-    banner.setAttribute("aria-hidden", "false");
-    banner.classList.add("show");
-  }
-
   function compute() {
     lastOut = null;
     lastInput = null;
@@ -1638,7 +1720,7 @@
       if (!x) {
         renderAll(null, null);
         renderL0(null);
-        updateProjectUI(null);
+        if (!bannerPinned) updateProjectUI(null);
         return;
       }
       lastInput = x;
@@ -1674,9 +1756,16 @@
     conf: lastOut ? lastOut.conf : null,
     probs: lastOut ? Array.from(lastOut.probs) : null,
     activeDigit: activeDigit,
+    bannerShown: $("banner").classList.contains("show"),
+    bannerPinned: bannerPinned,
+    strokes: strokes.length,
+    theme: document.documentElement.dataset.theme,
+    lang: lang,
   });
 
-  render();
+  buildProjects();
+  applyLanguage(false);
+  updateProjectUI(null, true, false);
   redrawPad();
   renderAll(null, null);
   appReady = true;
