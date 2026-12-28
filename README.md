@@ -7,7 +7,7 @@ Personal hub for my side projects — **[dhk200426.github.io](https://dhk200426.
 ## Projects
 
 - **[심야책방 / Midnight Books](https://simya-books.vercel.app/)** — 고른 만화들로 새로운 만화를 찾아보기 · Discover new manga based on your picks.
-- **[그날의날씨 / Weather of the Day](https://skyofthatday.dhkim200426.workers.dev/)** — 그때 그 순간의 날씨 · The weather from that exact moment.
+- **[그날의날씨 / Weather of the Day](https://skyofthatday.wayvedev.workers.dev/)** — 그때 그 순간의 날씨 · The weather from that exact moment.
 - **[Num-Duel.](https://dhk200426.github.io/numeral-duel/)** — 어떤 수가 더 클까? · Which number is bigger?
 
 ## How it works
