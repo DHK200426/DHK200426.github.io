@@ -1,13 +1,15 @@
-# 개인 프로젝트 허브 — 템플릿
+# D.hyun Kim
 
-고칠 파일은 **`index.html` 하나**입니다. (`.nojekyll`은 GitHub Pages용 빈 파일이니 그대로 두세요.)
+> Wayve_dev. Born in 21th Century, DGIST EECS.
 
-1. `index.html`을 열고 `<script>` 안의 **`const CONFIG = { ... }`** 블록을 찾습니다.
-2. 각 항목의 `[ ]` 안 안내 문구를 내 문장으로 바꿉니다. (`ko` = 한국어 화면 · `en` = 영어 화면)
-3. 프로젝트는 `projects: [ … ]` 안의 `{ … }` 한 묶음을 복사해 늘리거나, 지워서 줄입니다.
-   - `digit` 0~9 숫자 — 손글씨 캔버스에 그 숫자를 그려 인식되면 해당 프로젝트 행이 강조되고 링크 배너가 뜹니다.
-   - `name` / `desc` / `year` / `url` — `url`이 비어 있으면 배너에 이름과 설명만 표시되고, 채우면 프로젝트 행과 배너 카드 전체를 눌러 새 창에서 열립니다.
-4. 후원 링크는 `support.ko`(리틀리) · `support.en`(Ko-fi) 주소만 바꾸면 됩니다.
-5. 저장하고 새로고침하면 끝.
+Personal hub for my side projects — **[dhk200426.github.io](https://dhk200426.github.io/)**
 
-손글씨 데모는 `20×20 입력 → Conv2D 8×(3×3)+ReLU → MaxPool 2×2 → Dense 24+ReLU → Softmax 10` 구조의 MNIST CNN이며, 학습된 가중치가 `index.html` 안에 그대로 들어 있어 외부 요청이 없습니다.
+## Projects
+
+- **[심야책방 / Midnight Books](https://simya-books.vercel.app/)** — 고른 만화들로 새로운 만화를 찾아보기 · Discover new manga based on your picks.
+- **그날의날씨 / Weather of the Day** — 그때 그 순간의 날씨 · The weather from that exact moment.
+- **[Num-Duel.](https://dhk200426.github.io/numeral-duel/)** — 어떤 수가 더 클까? · Which number is bigger?
+
+## How it works
+
+Draw a digit from 0 to 9 on the canvas, and a 2D CNN recognizes it in real time — 20×20 input → Conv2D 8×(3×3) + ReLU → MaxPool 2×2 → Dense 24 + ReLU → Softmax 10. Each digit maps to one of the projects above. The MNIST weights are embedded in `index.html`, so the page runs without any external requests.
