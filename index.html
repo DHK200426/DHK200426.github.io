@@ -173,6 +173,7 @@
     font: 12px/1.5 var(--font);
     color: var(--muted);
     min-height: 18px;
+    word-break: keep-all;
     font-variant-numeric: tabular-nums;
   }
 
@@ -202,6 +203,8 @@
   }
   .banner-in.has-link { cursor: pointer; }
   .banner-in.has-link:active { background: var(--hover); }
+  .banner-in.is-plain { border-left-color: var(--line2); }
+  .banner-in.is-plain .banner-name { font-weight: 500; color: var(--muted); }
   .banner-kicker { color: var(--muted); margin-bottom: 7px; }
   .banner-row {
     display: flex;
@@ -430,36 +433,40 @@
     .pred-digit { font-size: 88px; }
   }
 
-  /* ---------- Mobile (≤ 720px): pad + result + banner first, CNN internals collapsed ---------- */
+  /* ---------- Mobile (≤ 720px): compact pad beside output, banner + projects right below, CNN internals collapsed ---------- */
   @media (max-width: 720px) {
     main { padding: 20px 16px calc(56px + env(safe-area-inset-bottom)); }
     header { margin-bottom: 8px; }
-    .bio { font-size: 14px; margin-bottom: 18px; }
+    .bio { font-size: 14px; margin-bottom: 16px; }
 
-    .demo { margin-bottom: 36px; }
+    .demo { margin-bottom: 32px; }
     .demo-top {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: clamp(180px, 61vw, 232px) minmax(0, 1fr);
       grid-template-areas:
-        "pad    pad   pad"
-        "digit  head  clear"
-        "digit  conf  clear"
-        "banner banner banner";
-      align-items: center;
-      gap: 0 10px;
+        "pad    head"
+        "pad    digit"
+        "pad    conf"
+        "pad    clear"
+        "banner banner";
+      grid-template-rows: auto auto 1fr auto auto;
+      align-items: start;
+      column-gap: 12px;
+      row-gap: 0;
       margin-bottom: 0;
     }
     .draw-col, .pred-col, .pad-bar { display: contents; }
-    .pad-frame { grid-area: pad; max-width: none; }
+    .pad-frame { grid-area: pad; width: 100%; max-width: none; align-self: start; }
     #clear {
       grid-area: clear;
-      align-self: center;
+      align-self: end;
+      justify-self: start;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
       min-width: 64px;
-      padding: 0 14px;
+      padding: 0 12px;
       font-size: 12px;
     }
     .hint {
@@ -468,24 +475,24 @@
       z-index: 1;
       align-self: end;
       justify-self: center;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
       pointer-events: none;
-      font-size: 12.5px;
+      font-size: 12px;
       transition: opacity 0.2s;
     }
     .demo-top.has-ink .hint { opacity: 0; }
     .pred-digit {
       grid-area: digit;
-      align-self: center;
+      align-self: start;
       justify-self: start;
-      margin: 0;
+      margin: 2px 0 0;
       font-size: 56px;
       line-height: 1;
     }
     .pred-head {
       grid-area: head;
-      align-self: end;
-      margin: 6px 0 3px;
+      align-self: start;
+      margin: 0;
       padding-bottom: 0;
       border-bottom: 0;
     }
@@ -493,12 +500,13 @@
     .pred-conf {
       grid-area: conf;
       align-self: start;
-      margin: 0 0 4px;
+      margin: 2px 0 0;
       min-height: 16px;
       font-size: 11.5px;
+      line-height: 1.45;
     }
     .banner { grid-area: banner; }
-    .banner.show { margin-top: 4px; max-height: 220px; }
+    .banner.show { margin-top: 10px; max-height: 220px; }
     .banner-in { padding: 11px 13px; }
     .banner-kicker { margin-bottom: 5px; }
     .banner-row { gap: 10px; }
@@ -906,6 +914,7 @@
     open: { ko: "열기 ↗", en: "Open ↗" },
     kicker: { ko: "숫자", en: "DIGIT" },
     project: { ko: "프로젝트", en: "PROJECT" },
+    noProject: { ko: "연결된 프로젝트 없음", en: "No linked project" },
     netToggle: { ko: "신경망 활성화 보기", en: "Network internals" },
   };
 
@@ -998,11 +1007,30 @@
     });
   }
 
+  function mappedDigits() {
+    return CONFIG.projects
+      .map((p) => p.digit)
+      .filter((d) => d !== undefined && d !== null)
+      .join(", ");
+  }
+
+  function mappingHint() {
+    const ds = mappedDigits();
+    return lang === "en" ? `${ds} → projects` : `${ds} → 프로젝트`;
+  }
+
+  function unmappedHint() {
+    const ds = mappedDigits();
+    return lang === "en" ? `Draw ${ds} to open a project` : `${ds}을 그리면 프로젝트가 열려요`;
+  }
+
   function hideBanner() {
     const banner = $("banner");
     banner.classList.remove("show");
     banner.setAttribute("aria-hidden", "true");
-    banner.querySelector(".banner-in").classList.remove("has-link");
+    const bannerIn = banner.querySelector(".banner-in");
+    bannerIn.classList.remove("has-link");
+    bannerIn.classList.remove("is-plain");
     ["b-kicker", "b-name", "b-desc", "b-open"].forEach((id) => {
       const el = $(id);
       stopDecode(el);
@@ -1023,17 +1051,30 @@
     });
 
     if (digit === null || digit === undefined) { hideBanner(); return; }
+    const banner = $("banner");
+    const bannerIn = banner.querySelector(".banner-in");
+    const openEl = $("b-open");
     const idx = CONFIG.projects.findIndex((p) => Number(p.digit) === Number(digit));
-    if (idx < 0) { hideBanner(); return; }
+    if (idx < 0) {
+      // recognized digit, but no project is mapped to it: say so instead of leaving an empty result
+      setText($("b-kicker"), `${pick(UI.kicker)} ${digit}`, animate);
+      setText($("b-name"), pick(UI.noProject), animate);
+      setText($("b-desc"), unmappedHint(), animate);
+      openEl.hidden = true;
+      openEl.removeAttribute("href");
+      bannerIn.classList.remove("has-link");
+      bannerIn.classList.add("is-plain");
+      banner.setAttribute("aria-hidden", "false");
+      banner.classList.add("show");
+      return;
+    }
 
     const p = CONFIG.projects[idx];
     const url = (p.url || "").trim();
-    const banner = $("banner");
-    const bannerIn = banner.querySelector(".banner-in");
+    bannerIn.classList.remove("is-plain");
     setText($("b-kicker"), `${pick(UI.kicker)} ${digit}  →  ${pick(UI.project)} ${String(idx + 1).padStart(2, "0")}`, animate);
     setText($("b-name"), pick(p.name), animate);
     setText($("b-desc"), pick(p.desc), animate);
-    const openEl = $("b-open");
     if (url) {
       openEl.href = url;
       openEl.hidden = false;
@@ -1075,6 +1116,7 @@
     $("lang-en").setAttribute("aria-pressed", lang === "en");
 
     if (activeDigit !== null && activeDigit !== undefined) updateProjectUI(activeDigit, true, animate);
+    renderPred(lastOut);
   }
 
   function setLang(next) {
@@ -1112,7 +1154,7 @@
         vt.ready.then(() => {
           document.documentElement.animate(
             { clipPath: [clipFrom, clipTo] },
-            { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }
+            { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }
           );
         }).catch(() => {});
         return;
@@ -1125,7 +1167,7 @@
     document.body.appendChild(overlay);
     overlay.getBoundingClientRect();
     requestAnimationFrame(() => {
-      overlay.style.transition = "clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1)";
+      overlay.style.transition = "clip-path 280ms cubic-bezier(0.22, 1, 0.36, 1)";
       overlay.style.clipPath = clipTo;
     });
     let done = false;
@@ -1136,7 +1178,7 @@
       overlay.remove();
     };
     overlay.addEventListener("transitionend", finish, { once: true });
-    setTimeout(finish, 640);
+    setTimeout(finish, 360);
   }
 
   themeBtn.addEventListener("click", (e) => {
@@ -1260,8 +1302,9 @@
         curStroke = null;
         activePointer = null;
         bannerPinned = activeDigit !== null && activeDigit !== undefined;
+        // keep the last recognition (digit, confidence, banner/layers) on screen after the pad empties;
+        // the next stroke or Clear replaces it
         redrawPad();
-        dirty = true;
       }, FADE_OUT_MS);
     }, AUTO_CLEAR_MS);
   }
@@ -1693,7 +1736,7 @@
     const pc = $("pred-conf");
     if (!out) {
       if (lastPredDigit !== -1) { pd.textContent = "–"; pd.classList.add("low"); lastPredDigit = -1; }
-      pc.textContent = "";
+      pc.textContent = mappingHint();
       return;
     }
     if (lastPredDigit !== out.digit) {
